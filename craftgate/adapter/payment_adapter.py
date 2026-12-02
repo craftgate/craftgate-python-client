@@ -1,3 +1,5 @@
+import hmac
+
 from craftgate.adapter.base_adapter import BaseAdapter
 from craftgate.net.base_http_client import BaseHttpClient
 from craftgate.request.apple_pay_merchant_session_create_request import ApplePayMerchantSessionCreateRequest
@@ -590,6 +592,9 @@ class PaymentAdapter(BaseAdapter):
         )
 
     def is_3d_secure_callback_verified(self, three_d_secure_callback_key: str, params: dict) -> bool:
+        if three_d_secure_callback_key is None or params is None or not isinstance(params.get("hash"), str):
+            return False
+
         hash_val = params.get("hash")
         hash_string = "{}###{}###{}###{}###{}###{}###{}".format(
             three_d_secure_callback_key,
@@ -601,4 +606,6 @@ class PaymentAdapter(BaseAdapter):
             params.get("callbackStatus", "")
         )
         hashed_params = HashGenerator.generate_hash_from_string(hash_string)
-        return hash_val == hashed_params
+        # Constant time comparison so the hash cannot be guessed by measuring response times.
+        # Compared as bytes because compare_digest rejects non-ASCII str values.
+        return hmac.compare_digest(hashed_params.encode("utf-8"), hash_val.encode("utf-8"))
