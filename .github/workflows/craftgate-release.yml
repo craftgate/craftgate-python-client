@@ -11,6 +11,9 @@ on:
         type: boolean
         default: true
 
+permissions:
+  contents: read
+
 jobs:
   Release:
     runs-on: ubuntu-22.04
@@ -19,20 +22,20 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ssh-key: ${{ secrets.SSH_KEY }}
 
-      - name: Ensure branch context
+      - name: Ensure master branch
         run: |
-          if [[ "${GITHUB_REF}" != refs/heads/* ]]; then
-            echo "::error::Release workflow must run against a branch ref."
+          if [[ "${GITHUB_REF}" != "refs/heads/master" ]]; then
+            echo "::error::Release workflow must run against the master branch, got '${GITHUB_REF}'."
             exit 1
           fi
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 
@@ -41,9 +44,11 @@ jobs:
 
       - name: Update version file
         id: bump_version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          VERSION=$(python scripts/update_version.py "${{ inputs.version }}")
+          VERSION=$(python scripts/update_version.py "$INPUT_VERSION")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build artifacts
@@ -82,7 +87,7 @@ jobs:
         run: twine upload dist/*
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: v${{ steps.bump_version.outputs.version }}
           name: v${{ steps.bump_version.outputs.version }}
