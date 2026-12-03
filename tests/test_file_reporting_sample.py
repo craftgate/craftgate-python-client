@@ -5,7 +5,9 @@ from datetime import date, datetime, timedelta
 
 from craftgate import Craftgate, RequestOptions
 from craftgate.model import ReportFileType
+from craftgate.request.dto import ReportFilter
 from craftgate.request import (
+    CreateReportFromTemplateRequest,
     CreateReportRequest,
     RetrieveDailyPaymentReportRequest,
     RetrieveDailyTransactionReportRequest,
@@ -69,6 +71,25 @@ class FileReportingSample(unittest.TestCase):
         print(response)
         self.assertIsNotNone(response)
         self.assertIsNotNone(getattr(response, "id", None))
+
+    def test_create_report_from_template(self):
+        request = CreateReportFromTemplateRequest(
+            filters=[ReportFilter.report_date(datetime.now() - timedelta(days=2), datetime.now())],
+            file_formats=[ReportFileType.CSV]
+        )
+
+        response = self.file_reporting.create_report_from_template(7, request)
+        print(response)
+        self.assertIsNotNone(response)
+        self.assertIsNotNone(getattr(response, "id", None))
+
+    def test_download_report(self):
+        report_id = 123  # id returned by create_report_from_template
+        request = RetrieveReportRequest(file_type=ReportFileType.CSV)
+
+        blob = self.file_reporting.download_report(request, report_id=report_id)
+        self.assertIsInstance(blob, (bytes, bytearray))
+        self.assertGreater(len(blob), 0)
 
     def test_retrieve_report_by_id(self):
         self.REPORT_ID = "25397"
