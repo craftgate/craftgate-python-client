@@ -19,7 +19,6 @@ class PaymentProvider(str, Enum):
     AFTERPAY = "AFTERPAY"
     APPLEPAY = "APPLEPAY"
     GOOGLEPAY = "GOOGLEPAY"
-    HEPSIPAY = "HEPSIPAY"
     STRIPE = "STRIPE"
     KASPI = "KASPI"
     MASLAK = "MASLAK"
