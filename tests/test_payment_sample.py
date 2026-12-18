@@ -1152,6 +1152,84 @@ class PaymentSample(unittest.TestCase):
         self.assertEqual(PaymentStatus.WAITING, resp.payment_status)
         self.assertEqual(ApmAdditionalAction.WAIT_FOR_WEBHOOK, resp.additional_action)
 
+    def test_init_cecabank_bizum_apm_payment(self):
+        items = []
+        for name, price in [("item 1", "0.6"), ("item 2", "0.4")]:
+            pi = PaymentItem()
+            pi.name = name
+            pi.external_id = str(uuid.uuid4())
+            pi.price = Decimal(price)
+            items.append(pi)
+
+        req = InitApmPaymentRequest()
+        req.apm_type = ApmType.CECABANK_BIZUM
+        req.price = Decimal("1")
+        req.paid_price = Decimal("1")
+        req.currency = Currency.EUR
+        req.payment_group = PaymentGroup.LISTING_OR_SUBSCRIPTION
+        req.conversation_id = "conversationId"
+        req.external_id = "externalId"
+        req.additional_params = {"buyerPhoneNumber": "34700000000"}
+        req.items = items
+
+        resp = self.payment.init_apm_payment(req)
+        print(resp)
+        self.assertIsNotNone(getattr(resp, "payment_id", None))
+        self.assertEqual(PaymentStatus.WAITING, resp.payment_status)
+        self.assertEqual(ApmAdditionalAction.WAIT_FOR_WEBHOOK, resp.additional_action)
+
+    def test_init_paylands_bizum_apm_payment(self):
+        items = []
+        for name, price in [("item 1", "0.6"), ("item 2", "0.4")]:
+            pi = PaymentItem()
+            pi.name = name
+            pi.external_id = str(uuid.uuid4())
+            pi.price = Decimal(price)
+            items.append(pi)
+
+        req = InitApmPaymentRequest()
+        req.apm_type = ApmType.PAYLANDS_BIZUM
+        req.price = Decimal("1")
+        req.paid_price = Decimal("1")
+        req.currency = Currency.EUR
+        req.payment_group = PaymentGroup.LISTING_OR_SUBSCRIPTION
+        req.conversation_id = "conversationId"
+        req.external_id = "externalId"
+        req.additional_params = {"buyerPhoneNumber": "34700000000"}
+        req.items = items
+
+        resp = self.payment.init_apm_payment(req)
+        print(resp)
+        self.assertIsNotNone(getattr(resp, "payment_id", None))
+        self.assertEqual(PaymentStatus.WAITING, resp.payment_status)
+        self.assertEqual(ApmAdditionalAction.WAIT_FOR_WEBHOOK, resp.additional_action)
+
+    def test_init_isbank_ideal_apm_payment(self):
+        items = []
+        for name, price in [("item 1", "0.6"), ("item 2", "0.4")]:
+            pi = PaymentItem()
+            pi.name = name
+            pi.external_id = str(uuid.uuid4())
+            pi.price = Decimal(price)
+            items.append(pi)
+
+        req = InitApmPaymentRequest()
+        req.apm_type = ApmType.ISBANK_IDEAL
+        req.price = Decimal("1")
+        req.paid_price = Decimal("1")
+        req.currency = Currency.EUR
+        req.payment_group = PaymentGroup.LISTING_OR_SUBSCRIPTION
+        req.conversation_id = "conversationId"
+        req.external_id = "externalId"
+        req.callback_url = "https://www.your-website.com/craftgate-apm-callback"
+        req.items = items
+
+        resp = self.payment.init_apm_payment(req)
+        print(resp)
+        self.assertIsNotNone(getattr(resp, "payment_id", None))
+        self.assertEqual(PaymentStatus.WAITING, resp.payment_status)
+        self.assertEqual(ApmAdditionalAction.WAIT_FOR_WEBHOOK, resp.additional_action)
+
     def test_init_paycell_dcb_apm_payment(self):
         items = []
         for name, price in [("item 1", "0.6"), ("item 2", "0.4")]:

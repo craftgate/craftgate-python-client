@@ -6,5 +6,4 @@ class PaymentSource(str, Enum):
     CHECKOUT_FORM = "CHECKOUT_FORM"
     PAY_BY_LINK = "PAY_BY_LINK"
     JUZDAN = "JUZDAN"
-    HEPSIPAY = "HEPSIPAY"
     MONO = "MONO"
