@@ -191,7 +191,52 @@ class BnplPaymentSample(unittest.TestCase):
 
         self.assertIsNotNone(response.payment_id)
         self.assertEqual(PaymentStatus.WAITING, response.payment_status)
-        self.assertEqual(ApmAdditionalAction.WAIT_FOR_WEBHOOK, response.additional_action)
+        self.assertEqual(ApmAdditionalAction.SHOW_HTML_CONTENT, response.additional_action)
+
+    def test_init_payguru_bnpl_payment(self):
+        price = Decimal("100")
+        additional_params = {
+            "buyerName": "John Doe",
+            "buyerPhoneNumber": "5551112233"
+        }
+
+        payment_items = [
+            PaymentItem(name="item-1", external_id="externalId", price=Decimal("100"))
+        ]
+
+        cart_items = [
+            BnplPaymentCartItem(
+                id="26020874",
+                name="Item 1",
+                brand_name="26010303",
+                type=BnplCartItemType.OTHER,
+                unit_price=Decimal("100"),
+                quantity=1
+            )
+        ]
+
+        request = InitBnplPaymentRequest(
+            price=price,
+            paid_price=price,
+            currency=Currency.TRY,
+            apm_type=ApmType.PAYGURU,
+            apm_order_id=str(uuid.uuid4()),
+            payment_group=PaymentGroup.PRODUCT,
+            conversation_id="conversationId",
+            external_id="externalId",
+            callback_url="https://www.your-website.com/bnpl-callback",
+            items=payment_items,
+            cart_items=cart_items,
+            additional_params=additional_params
+        )
+
+        response = self.payment.init_bnpl_payment(request)
+        print(response)
+
+        self.assertIsNotNone(response.payment_id)
+        self.assertIsNotNone(response.redirect_url)
+        self.assertEqual(PaymentStatus.WAITING, response.payment_status)
+        self.assertEqual(ApmAdditionalAction.REDIRECT_TO_URL, response.additional_action)
 
     def test_approve_bnpl_payment(self):
         payment_id = 1
